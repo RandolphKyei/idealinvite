@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Little Question 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff5c8a;
+    --pink-soft: #ffd6e3;
+    --rose: #e63973;
+    --cream: #fff7f9;
+    --ink: #5a2a3d;
+    --muted: #9a6a7c;
+    --card: #ffffffee;
+    --shadow: 0 20px 50px rgba(230,57,115,.22);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Quicksand',sans-serif;color:var(--ink);min-height:100vh;overflow-x:hidden;
+    background:linear-gradient(135deg,#ffe3ec 0%,#ffd1e0 40%,#ffc2d6 70%,#f9b4cc 100%);
+    display:flex;align-items:center;justify-content:center;padding:24px 16px;
+  }
+  .hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .hearts span{position:absolute;bottom:-40px;animation:float linear infinite;opacity:.7}
+  @keyframes float{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+
+  .card{
+    position:relative;z-index:1;width:100%;max-width:520px;background:var(--card);
+    backdrop-filter:blur(8px);border-radius:28px;box-shadow:var(--shadow);padding:36px 28px;text-align:center;
+    border:2px solid #fff;
+  }
+  .step{display:none;animation:pop .5s ease}
+  .step.active{display:block}
+  @keyframes pop{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+
+  h1,h2{font-family:'Dancing Script',cursive;color:var(--rose);line-height:1.15}
+  h1{font-size:2.6rem;margin-bottom:10px}
+  h2{font-size:2.1rem;margin-bottom:8px}
+  p{color:var(--muted);font-size:1.02rem;line-height:1.55}
+  .big-emoji{font-size:4rem;display:block;margin-bottom:8px;animation:beat 1.2s infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.15)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+
+  .btn{
+    font-family:inherit;font-weight:700;font-size:1.05rem;border:none;cursor:pointer;border-radius:999px;
+    padding:14px 30px;transition:transform .15s,box-shadow .15s;
+  }
+  .btn:active{transform:scale(.96)}
+  .btn-yes{background:linear-gradient(135deg,var(--pink),var(--rose));color:#fff;box-shadow:0 8px 20px rgba(230,57,115,.35)}
+  .btn-yes:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(230,57,115,.45)}
+  .btn-no{background:#fff;color:var(--muted);border:2px solid var(--pink-soft)}
+  .btn-ghost{background:transparent;color:var(--muted);padding:10px 16px;font-weight:600}
+  .btn-row{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:26px;flex-wrap:wrap;min-height:60px;position:relative}
+  #noBtn{position:relative;transition:all .25s ease}
+
+  label.lbl{display:block;text-align:left;font-weight:700;margin:18px 0 8px;color:var(--ink)}
+  input[type=date],input[type=time],input[type=text],textarea{
+    width:100%;font-family:inherit;font-size:1rem;padding:14px 16px;border-radius:16px;
+    border:2px solid var(--pink-soft);background:#fff;color:var(--ink);outline:none;transition:border .2s,box-shadow .2s;
+  }
+  input:focus,textarea:focus{border-color:var(--pink);box-shadow:0 0 0 4px #ff5c8a22}
+  textarea{resize:vertical;min-height:90px}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+  .opt{
+    background:#fff;border:2px solid var(--pink-soft);border-radius:18px;padding:16px 10px;cursor:pointer;
+    font-weight:600;transition:all .2s;user-select:none;
+  }
+  .opt .e{font-size:1.8rem;display:block;margin-bottom:4px}
+  .opt:hover{transform:translateY(-3px);border-color:var(--pink)}
+  .opt.sel{background:linear-gradient(135deg,#fff0f5,#ffe0eb);border-color:var(--rose);box-shadow:0 6px 16px rgba(230,57,115,.2)}
+  .opt.sel::after{content:" 💗"}
+  .other-box{max-height:0;overflow:hidden;transition:max-height .35s ease,margin .35s;margin-top:0}
+  .other-box.show{max-height:100px;margin-top:14px}
+
+  .note{
+    background:linear-gradient(135deg,#fff0f5,#ffe6ef);border:2px dashed var(--pink);border-radius:20px;
+    padding:22px;margin:18px 0;text-align:center
+  }
+  .note strong{color:var(--rose)}
+  .stack{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  .stack .opt{text-align:left;padding:14px 16px;display:flex;align-items:center;gap:12px}
+  .stack .opt .e{margin:0;font-size:1.6rem}
+  .stack .opt small{display:block;color:var(--muted);font-weight:500}
+
+  .progress{display:flex;gap:6px;justify-content:center;margin-bottom:22px}
+  .progress i{width:28px;height:6px;border-radius:6px;background:var(--pink-soft);transition:background .3s}
+  .progress i.on{background:var(--pink)}
+
+  .summary{text-align:left;background:#fff;border-radius:18px;padding:18px 20px;margin:18px 0;border:2px solid var(--pink-soft)}
+  .summary div{padding:8px 0;border-bottom:1px dashed var(--pink-soft)}
+  .summary div:last-child{border:none}
+  .summary b{color:var(--rose)}
+  .err{color:var(--rose);font-weight:600;font-size:.92rem;margin-top:10px;min-height:1.2em}
+  .ticket{
+    margin:16px auto 0;max-width:360px;background:linear-gradient(135deg,#2b1029,#5a1f45);color:#ffd6e3;
+    border-radius:16px;padding:14px 18px;font-weight:600;position:relative;
+  }
+  .ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:18px;height:18px;background:var(--cream);border-radius:50%;transform:translateY(-50%)}
+  .ticket::before{left:-9px}.ticket::after{right:-9px}
+  .confetti{position:fixed;top:-20px;z-index:5;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  @media (max-width:420px){h1{font-size:2.15rem}h2{font-size:1.8rem}.card{padding:28px 18px}}
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts"></div>
+
+<main class="card">
+  <div class="progress" id="progress"></div>
+
+  <!-- STEP 0: The Question -->
+  <section class="step active" data-step="0">
+    <span class="big-emoji">💌</span>
+    <h1>Hey <span class="her-name">Angelyca</span>…</h1>
+    <p>I've been wanting to ask you something for a while now, and I couldn't think of a cuter way to do it.</p>
+    <h2 style="margin-top:22px">Will you go on a date with me?</h2>
+    <div class="btn-row">
+      <button class="btn btn-yes" onclick="sayYes()">Yes 💖</button>
+      <button class="btn btn-no" id="noBtn">No 🙈</button>
+    </div>
+    <p id="noMsg" style="margin-top:14px;font-size:.9rem;min-height:1.4em"></p>
+  </section>
+
+  <!-- STEP 1: Date -->
+  <section class="step" data-step="1">
+    <span class="big-emoji">📅</span>
+    <h2>You just made my whole year 🥹</h2>
+    <p>Now tell me — when are you free for me?</p>
+    <label class="lbl" for="date">Pick a day</label>
+    <input type="date" id="date">
+    <label class="lbl" for="time">What time should I come get you?</label>
+    <input type="time" id="time" value="19:00">
+    <div class="err" id="err1"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="go(0)">← Back</button>
+      <button class="btn btn-yes" onclick="next1()">Next 💕</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: Cuisine -->
+  <section class="step" data-step="2">
+    <span class="big-emoji">🍽️</span>
+    <h2>What are we craving?</h2>
+    <p>Pick your favourite — dinner's on me.</p>
+    <div class="grid" id="cuisines">
+      <div class="opt" data-v="Mediterranean"><span class="e">🫒</span>Mediterranean</div>
+      <div class="opt" data-v="Caribbean"><span class="e">🌴</span>Caribbean</div>
+      <div class="opt" data-v="Asian"><span class="e">🍣</span>Asian</div>
+      <div class="opt" data-v="Italian"><span class="e">🍝</span>Italian</div>
+      <div class="opt" data-v="Mexican"><span class="e">🌮</span>Mexican</div>
+      <div class="opt" data-v="Indian"><span class="e">🍛</span>Indian</div>
+      <div class="opt" data-v="French"><span class="e">🥐</span>French</div>
+      <div class="opt" data-v="Other"><span class="e">✨</span>Other</div>
+    </div>
+    <div class="other-box" id="otherBox">
+      <input type="text" id="otherCuisine">
+    </div>
+    <div class="err" id="err2"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="go(1)">← Back</button>
+      <button class="btn btn-yes" onclick="next2()">Next 💕</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: Pickup -->
+  <section class="step" data-step="3">
+    <span class="big-emoji">🚗</span>
+    <h2>Where should I pick you up?</h2>
+    <p>Your chariot awaits, princess 👑</p>
+    <label class="lbl" for="location">Pickup address</label>
+    <textarea id="location" placeholder="Street, area, any directions or landmarks…"></textarea>
+    <div class="err" id="err3"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="go(2)">← Back</button>
+      <button class="btn btn-yes" onclick="next3()">Next 💕</button>
+    </div>
+  </section>
+
+  <!-- STEP 4: The Note -->
+  <section class="step" data-step="4">
+    <span class="big-emoji">💄</span>
+    <h2>A little note for you</h2>
+    <div class="note">
+      <p style="color:var(--ink);font-size:1.08rem">
+        Your <strong>only</strong> job that day is to <strong>look pretty</strong> —<br>
+        which, let's be honest, you already do effortlessly. 😌
+      </p>
+      <p style="margin-top:12px">
+        I'll book the table, plan the night, and take care of <em>everything</em> else.
+        No bills, no stress, no planning. Just you, me, and a night to remember. 🌹
+      </p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="go(3)">← Back</button>
+      <button class="btn btn-yes" onclick="go(5)">Deal 😘</button>
+    </div>
+  </section>
+
+  <!-- STEP 5: The Extra -->
+  <section class="step" data-step="5">
+    <span class="big-emoji">🍿</span>
+    <h2>But wait… there's more</h2>
+    <p>After dinner, I don't want the night to end just yet. How about…</p>
+    <div class="stack" id="extras">
+      <div class="opt sel" data-v="Movies — Avengers: Doomsday 🎬">
+        <span class="e">🎬</span>
+        <span>Movie night — <b>Avengers: Doomsday</b><small>Popcorn, cuddles in the dark, you holding my arm at the scary parts</small></span>
+      </div>
+      <div class="opt" data-v="Dessert 🍨">
+        <span class="e">🍨</span>
+        <span>Dessert<small>Ice cream and slow conversation</small></span>
+      </div>
+      <div class="opt" data-v="Cozy night in at mine 🕯️">
+        <span class="e">🕯️</span>
+        <span>A cozy night in (might not happen, I live far lol)<small>Candles, a blanket, a movie we won't really watch 😏</small></span>
+      </div>
+      <div class="opt" data-v="Surprise me 🎁">
+        <span class="e">🎁</span>
+        <span>Surprise me<small>Trust me, I've got ideas…</small></span>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="go(4)">← Back</button>
+      <button class="btn btn-yes" onclick="finish()">Lock it in 💘</button>
+    </div>
+  </section>
+
+  <!-- STEP 6: Summary -->
+  <section class="step" data-step="6">
+    <span class="big-emoji">🥰</span>
+    <h1>It's a date!</h1>
+    <p>I genuinely can't wait. Here's our little plan:</p>
+    <div class="summary" id="summary"></div>
+    <div class="ticket">🎟️ ADMIT TWO · You + Me · One unforgettable night</div>
+    <p style="margin-top:18px;font-weight:600;color:var(--rose)" id="sendStatus"></p>
+    <button class="btn btn-yes" id="retryBtn" hidden style="margin-top:10px">Try sending again</button>
+    <button class="btn btn-ghost" style="margin-top:10px" onclick="copyIt()" id="copyBtn">Copy plan 📋</button>
+    <p style="margin-top:20px;font-family:'Dancing Script',cursive;font-size:1.5rem;color:var(--rose)">
+      Wear something that makes you feel gorgeous… the rest of the night is mine to plan 😉
+    </p>
+  </section>
+</main>
+
+<script>
+  /* ===================== PERSONALISE HERE ===================== */
+  const HER_NAME   = "Angelyca";
+  const YOUR_NAME  = "Randy";
+  const YOUR_EMAIL = "randykyei1997@gmail.com";  /* ============================================================ */
+
+  document.querySelectorAll('.her-name').forEach(e => e.textContent = HER_NAME);
+
+  // floating hearts
+  const hearts = document.getElementById('hearts');
+  const glyphs = ['💗','💖','💕','❤️','🌸','💘'];
+  for (let i = 0; i < 22; i++) {
+    const s = document.createElement('span');
+    s.textContent = glyphs[i % glyphs.length];
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.fontSize = (14 + Math.random()*22) + 'px';
+    s.style.animationDuration = (8 + Math.random()*10) + 's';
+    s.style.animationDelay = (-Math.random()*18) + 's';
+    hearts.appendChild(s);
+  }
+
+  // progress dots
+  const TOTAL = 7, prog = document.getElementById('progress');
+  for (let i = 0; i < TOTAL; i++) prog.appendChild(document.createElement('i'));
+  function go(n){
+    document.querySelectorAll('.step').forEach(s => s.classList.toggle('active', +s.dataset.step === n));
+    [...prog.children].forEach((d,i) => d.classList.toggle('on', i <= n));
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  go(0);
+
+  // the runaway "No" button
+  const noBtn = document.getElementById('noBtn'), noMsg = document.getElementById('noMsg');
+  const pleas = ["Are you sure? 🥺","Think again… 😢","I'll bring snacks 🍫","Pretty please? 🙏",
+                 "My heart can't take this 💔","Okay the button's broken, just press Yes 😌"];
+  let tries = 0;
+  function dodge(){
+    const x = (Math.random() - .5) * 220, y = (Math.random() - .5) * 120;
+    noBtn.style.transform = `translate(${x}px, ${y}px) scale(${Math.max(.45, 1 - tries*.1)})`;
+    noMsg.textContent = pleas[Math.min(tries, pleas.length-1)];
+    document.querySelector('.btn-yes').style.transform = `scale(${1 + Math.min(tries,6)*.1})`;
+    tries++;
+  }
+  noBtn.addEventListener('mouseenter', dodge);
+  noBtn.addEventListener('click', e => { e.preventDefault(); dodge(); });
+  noBtn.addEventListener('touchstart', e => { e.preventDefault(); dodge(); }, {passive:false});
+
+  function sayYes(){ confetti(70); go(1); }
+
+  // date
+  const dateEl = document.getElementById('date');
+  const today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+  dateEl.min = today.toISOString().split('T')[0];
+  function next1(){
+    if (!dateEl.value) return document.getElementById('err1').textContent = "Pick a day for us, cutie 🥺";
+    document.getElementById('err1').textContent = ""; go(2);
+  }
+
+  // cuisine
+  let cuisine = "";
+  const otherBox = document.getElementById('otherBox'), otherInput = document.getElementById('otherCuisine');
+  document.querySelectorAll('#cuisines .opt').forEach(o => o.addEventListener('click', () => {
+    document.querySelectorAll('#cuisines .opt').forEach(x => x.classList.remove('sel'));
+    o.classList.add('sel'); cuisine = o.dataset.v;
+    const isOther = cuisine === 'Other';
+    otherBox.classList.toggle('show', isOther);
+    if (isOther) setTimeout(() => otherInput.focus(), 300);
+  }));
+  function next2(){
+    const err = document.getElementById('err2');
+    if (!cuisine) return err.textContent = "Choose something yummy 🍝";
+    if (cuisine === 'Other' && !otherInput.value.trim()) return err.textContent = "Type in the cuisine you'd love 💭";
+    err.textContent = ""; go(3);
+  }
+
+  // location
+  function next3(){
+    const v = document.getElementById('location').value.trim();
+    if (!v) return document.getElementById('err3').textContent = "I need to know where to find you 😘";
+    document.getElementById('err3').textContent = ""; go(4);
+  }
+
+  // extras
+  let extra = "Movies — Avengers: Doomsday 🎬";
+  document.querySelectorAll('#extras .opt').forEach(o => o.addEventListener('click', () => {
+    document.querySelectorAll('#extras .opt').forEach(x => x.classList.remove('sel'));
+    o.classList.add('sel'); extra = o.dataset.v;
+  }));
+
+  // finish
+  let planText = "";
+  function finish(){
+    const d = new Date(dateEl.value + 'T00:00');
+    const niceDate = d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    const t = document.getElementById('time').value;
+    const niceTime = t ? new Date('1970-01-01T'+t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}) : '';
+    const food = cuisine === 'Other' ? otherInput.value.trim() : cuisine;
+    const loc = document.getElementById('location').value.trim();
+
+    const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    document.getElementById('summary').innerHTML = `
+      <div>📅 <b>When:</b> ${esc(niceDate)}${niceTime ? ' at ' + esc(niceTime) : ''}</div>
+      <div>🍽️ <b>Dinner:</b> ${esc(food)}</div>
+      <div>🚗 <b>Pickup:</b> ${esc(loc)}</div>
+      <div>✨ <b>After dinner:</b> ${esc(extra)}</div>
+      <div>💄 <b>Your job:</b> Just look pretty 😌</div>`;
+
+    planText = `Hey ${YOUR_NAME} 💖 YES, I'll go on a date with you!\n\n` +
+      `📅 When: ${niceDate}${niceTime ? ' at ' + niceTime : ''}\n` +
+      `🍽️ Dinner: ${food}\n🚗 Pick me up at: ${loc}\n✨ After dinner: ${extra}\n\n` +
+      `I'll just focus on looking pretty 😘`;
+
+    const subject = `💌 ${HER_NAME} said YES — ${food}, ${niceDate}`;
+    confetti(140); go(6);
+
+    emailAnswers({
+      _subject: subject, _template: 'table', _captcha: 'false',
+      'Did she say yes?': `Yes 💖 (tried to press No ${tries} time${tries === 1 ? '' : 's'})`,
+      'Date': niceDate, 'Time': niceTime || '(not set)',
+      'Cuisine': cuisine === 'Other' ? `Other: ${food}` : food,
+      'Pickup address': loc,
+      'After dinner': extra,
+    });
+  }
+
+  // Emails her answers to you automatically — she doesn't have to tap anything.
+  let lastEmailed = '';
+  function emailAnswers(payload){
+    const body = JSON.stringify(payload);
+    if (body === lastEmailed) return;      // don't send the same answers twice
+    lastEmailed = body;
+    const status = document.getElementById('sendStatus'), retry = document.getElementById('retryBtn');
+    const failed = (why) => {
+      lastEmailed = '';
+      if (why) console.warn('FormSubmit:', why);
+      status.textContent = location.protocol === 'file:'
+        ? "Can't send from a file on your computer, open the online link instead 😕"
+        : "Hmm, that didn't go through 😕";
+      retry.hidden = false;
+    };
+    if (location.protocol === 'file:') return failed('page opened as a local file');
+    status.textContent = 'Sending your answers to me… 💌';
+    retry.hidden = true;
+    retry.onclick = () => emailAnswers(payload);
+    fetch(`https://formsubmit.co/ajax/${YOUR_EMAIL}`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json', 'Accept':'application/json'},
+      body,
+      keepalive: true,   // finishes sending even if she closes the tab right away
+    }).then(r => r.json().catch(() => ({})).then(d => {
+      if (r.ok && String(d.success) !== 'false') status.textContent = 'Got it! See you soon 😘';
+      else failed(d.message || `HTTP ${r.status}`);
+    })).catch(e => failed(e && e.message));
+  }
+
+  function copyIt(){
+    const b = document.getElementById('copyBtn');
+    navigator.clipboard?.writeText(planText).then(() => b.textContent = "Copied 💕", () => b.textContent = "Couldn't copy 🥲");
+  }
+
+  function confetti(n){
+    const bits = ['💖','💕','🌹','✨','💗','🎉'];
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.textContent = bits[i % bits.length];
+      c.style.left = Math.random()*100 + 'vw';
+      c.style.fontSize = (14 + Math.random()*18) + 'px';
+      c.style.animationDuration = (2.5 + Math.random()*2.5) + 's';
+      c.style.animationDelay = (Math.random()*.6) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 6000);
+    }
+  }
+</script>
+</body>
+</html>
